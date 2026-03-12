@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Berita - Mading</title>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <link
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+            rel="stylesheet"
+        />
+
+        <link rel="stylesheet" href="../styles.css" />
+
+        <style>
+            /* 1. Kursor berubah saat hover card agar user tahu bisa diklik */
+            .card {
+                cursor: pointer;
+                transition:
+                    transform 0.3s ease,
+                    box-shadow 0.3s ease;
+            }
+            .card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            }
+
+            /* 2. Latar Belakang Gelap (Overlay) */
+            .news-modal-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.85); /* Gelap transparan */
+                backdrop-filter: blur(5px); /* Efek blur di belakang */
+                z-index: 9999;
+                display: none; /* Sembunyi default */
+                justify-content: center;
+                align-items: center;
+                padding: 20px;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            /* 3. Kotak Konten Modal */
+            .news-modal-content {
+                background: #1e1e1e; /* Warna kartu dark mode */
+                border: 1px solid #333;
+                width: 100%;
+                max-width: 700px;
+                border-radius: 12px;
+                overflow: hidden;
+                position: relative;
+                transform: scale(0.8);
+                transition: transform 0.3s
+                    cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            }
+
+            /* 4. Layout Gambar & Teks di dalam Modal */
+            .news-modal-img {
+                width: 100%;
+                height: 300px;
+                object-fit: cover;
+                border-bottom: 2px solid #0d6efd; /* Aksen biru */
+            }
+
+            .news-modal-body {
+                padding: 25px;
+                text-align: left;
+                color: #e0e0e0;
+            }
+
+            .news-modal-title {
+                margin-top: 0;
+                margin-bottom: 10px;
+                font-size: 1.5rem;
+                color: #fff;
+                font-weight: 700;
+            }
+
+            .news-modal-text {
+                font-size: 1rem;
+                line-height: 1.6;
+                color: #ccc;
+            }
+
+            /* 5. Tombol Close (X) */
+            .close-modal-btn {
+                position: absolute;
+                top: 15px;
+                right: 15px;
+                background: rgba(0, 0, 0, 0.6);
+                color: #fff;
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                font-size: 1.2rem;
+                transition: 0.2s;
+                border: none;
+            }
+            .close-modal-btn:hover {
+                background: #ff4d4d;
+                transform: rotate(90deg);
+            }
+
+            /* 6. Class Aktif untuk JS (Menampilkan Modal) */
+            .news-modal-overlay.active {
+                display: flex;
+                opacity: 1;
+            }
+            .news-modal-overlay.active .news-modal-content {
+                transform: scale(1);
+            }
+
+            /* Mencegah body scroll saat modal muncul */
+            body.modal-open {
+                overflow: hidden;
+            }
+        </style>
+    </head>
+    <body oncontextmenu="return false;">
+        <div class="ambient-bg">
+            <div class="light-blob-1"></div>
+            <div class="light-blob-2"></div>
+        </div>
+
+        <nav class="navbar">
+            <div class="container nav-content">
+                <div class="brand-wrapper">
+                    <img
+                        src="../image/icon_2.png"
+                        alt="Logo"
+                        class="nav-icon"
+                    />
+                    <div class="brand-text">
+                        <span class="brand-school">SMK N 1 DUKUHTURI</span>
+                        <span class="brand-name">EKSTRAKULIKULER MADING</span>
+                    </div>
+                </div>
+
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="../index.html">Beranda</a></li>
+                    <li><a href="berita.html" class="active">Berita</a></li>
+                    <li><a href="galeri.html">Galeri</a></li>
+                    <li><a href="tentang.html">Tentang</a></li>
+                </ul>
+                <div class="hamburger" onclick="toggleMenu()">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container">
+            <div class="page-header">
+                <h1>Berita Sekolah</h1>
+                <p>Update terbaru kegiatan siswa.</p>
+            </div>
+
+            <div class="grid-wrapper">
+                <div class="card" onclick="openModal(this)">
+                    <img
+                        src="https://www.clipstudio.net/view/img/landing/lp_func/anime/func_en_14.png"
+                        class="card-img-top"
+                    />
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            Workshop Ilustrasi Digital dengan Clip Studio Paint
+                        </h3>
+                        <p class="card-text">
+                            Kegiatan belajar teknik menggambar & mengilustrasi
+                            karakter menggunakan fitur-fitur CSP terbaru. Cocok
+                            untuk pemula & lanjutan. Diadakan di Lab Multimedia
+                            SMK N 1 Dukuhturi.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card" onclick="openModal(this)">
+                    <img
+                        src="https://i.pinimg.com/736x/e2/0e/67/e20e675bba244ad1674a37ca2fa1ff3a.jpg"
+                        class="card-img-top"
+                    />
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            Memindai & Digitalisasi Seni Tradisional
+                        </h3>
+                        <p class="card-text">
+                            Panduan cara memindai sketsa atau lukisan tangan dan
+                            mewarnainya secara digital di CSP agar hasilnya
+                            profesional. Tips trik membersihkan garis lineart
+                            dari kertas scan.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card" onclick="openModal(this)">
+                    <img
+                        src="https://revolusioner.org/wp-content/uploads/2023/03/AI_discovers_art_DALL_E_2-196.jpeg"
+                        class="card-img-top"
+                    />
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            Tren Seni Digital 2026: Anti-AI & Ekspresi Kreatif
+                        </h3>
+                        <p class="card-text">
+                            Bahas tren digital art 2026: dari ilustrasi manual
+                            hingga gaya visual baru yang menghargai kreativitas
+                            manusia di era AI. Diskusi terbuka bersama pakar
+                            industri kreatif.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card" onclick="openModal(this)">
+                    <img
+                        src="https://image.idntimes.com/post/20241024/whatsapp-image-2022-10-27-at-094450-1-3a2c45a5e6c0870d54f79516592c0b15-eb3f99d37634cd2a45fee7589b356414.jpeg"
+                        class="card-img-top"
+                    />
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            Anggota Baru Periode 2026/2027
+                        </h3>
+                        <p class="card-text">Anggota Baru Periode 2026/2027</p>
+                    </div>
+                </div>
+
+                <div class="card" onclick="openModal(this)">
+                    <img
+                        src="https://i.pinimg.com/750x/cc/c8/74/ccc8746cf19d1a35de3019252f6b1fd7.jpg"
+                        class="card-img-top"
+                    />
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            Pesan dari Guru kepada semua Member Mading
+                        </h3>
+                        <p class="card-text">Fajar bau ketek.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div
+            id="newsModal"
+            class="news-modal-overlay"
+            onclick="closeModalOnOutside(event)"
+        >
+            <div class="news-modal-content">
+                <button class="close-modal-btn" onclick="closeModal()">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+                <img
+                    id="modalImg"
+                    src=""
+                    alt="Preview"
+                    class="news-modal-img"
+                />
+                <div class="news-modal-body">
+                    <h3 id="modalTitle" class="news-modal-title">
+                        Judul Berita
+                    </h3>
+                    <p id="modalDesc" class="news-modal-text">Isi berita...</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="container"><p>&copy; 2026 Tim IT Mading.</p></div>
+        </footer>
+
+        <script src="../script.js"></script>
+
+        <script>
+            const modal = document.getElementById("newsModal");
+            const modalImg = document.getElementById("modalImg");
+            const modalTitle = document.getElementById("modalTitle");
+            const modalDesc = document.getElementById("modalDesc");
+            const body = document.body;
+
+            function openModal(cardElement) {
+                const imgSrc = cardElement.querySelector("img").src;
+                const titleText =
+                    cardElement.querySelector(".card-title").innerText;
+                const descText =
+                    cardElement.querySelector(".card-text").innerText;
+
+                modalImg.src = imgSrc;
+                modalTitle.innerText = titleText;
+                modalDesc.innerText = descText;
+
+                modal.style.display = "flex";
+                setTimeout(() => {
+                    modal.classList.add("active");
+                }, 10);
+
+                body.classList.add("modal-open");
+            }
+
+            function closeModal() {
+                modal.classList.remove("active");
+
+                setTimeout(() => {
+                    modal.style.display = "none";
+                    body.classList.remove("modal-open");
+                }, 300);
+            }
+
+            function closeModalOnOutside(event) {
+                if (event.target === modal) {
+                    closeModal();
+                }
+            }
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    closeModal();
+                }
+            });
+        </script>
+    </body>
+</html>
